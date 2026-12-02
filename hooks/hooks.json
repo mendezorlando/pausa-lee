@@ -1,0 +1,6 @@
+{
+  "hooks": {
+    "PreCompact": [{ "hooks": [{ "type": "command", "command": "python3 ${CLAUDE_PLUGIN_ROOT}/scripts/auto-handoff.py" }] }],
+    "PostCompact": [{ "hooks": [{ "type": "command", "command": "python3 ${CLAUDE_PLUGIN_ROOT}/scripts/auto-handoff.py" }] }]
+  }
+}

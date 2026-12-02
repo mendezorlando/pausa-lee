@@ -31,6 +31,12 @@ The commands are invoked as `/pausa` and `/lee`. If another command already uses
 - If a thread already keeps its handoffs in a subfolder, it writes there.
 - If it cannot identify the session, it prints `UNKNOWN` and makes nothing up.
 
+**`scripts/auto-handoff.py`** (hooks in `hooks/hooks.json`) writes the handoff on its own when the conversation compacts, so a long task never has to stop for it.
+- `PreCompact`: its output becomes the instructions for the compaction summary, asking for the five sections of `/pausa`. The compaction writes it, with no extra model call.
+- `PostCompact`: it keeps only the `<summary>` (the `<analysis>` draft is dropped) and saves it under the same name and folder that `/pausa` would use, with the title as `# ` on the first line, so `/lee` finds it.
+- It rewrites today's handoff of that thread, as a second `/pausa` the same day would. With no known title, it writes nothing.
+- For pauses longer than an hour, `/pausa` and `/clear` are still cheaper: the prompt cache expires and a live context is read again in full.
+
 **`scripts/list-handoffs.py`** looks for `.md` files in the directory and in one level of subfolders.
 - A `.md` counts as a handoff if it has at least 4 of the 5 sections.
 - It matches each one to the thread by its name or its H1, and prints only the instruction for the case that applies. That keeps `/lee` cheap in tokens.
