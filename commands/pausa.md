@@ -21,7 +21,7 @@ The name carries the date, so pausing on the same day rewrites that day's file a
 
 **First line of the file.** A `# ` with the conversation's title, exactly, even if the file name is different. `/lee` matches the thread by it when the name does not give it away.
 
-Content, in this order and without filler:
+Content, in this order and without filler. Write the headings and the text in the language of the conversation; in Spanish the headings are **Decidido**, **Tocado**, **A medias**, **Siguiente paso** and **No repetir** (and «Nada» for nothing in progress):
 
 1. **Decided** — decisions that need not be discussed again, one line each.
 2. **Touched** — files modified or created, with their relative path and what was done to them.

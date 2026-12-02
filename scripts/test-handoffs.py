@@ -179,6 +179,12 @@ handoff("old-numbered.md", "Old numbered scheme",
             ("Decided", "Touched", "In progress", "Next step"), 1)), mtime=7000)
 c, o, e = run("list-handoffs.py", "dddddddd-1111-2222-3333-444444444444")
 check("old numbered scheme (4 of 5) does count", "old-numbered.md" in o, o)
+handoff("spanish.md", "Hilo en castellano",
+        "\n".join(f"## {s}" for s in ("Decidido", "Tocado", "A medias", "Siguiente paso", "No repetir")), mtime=7001)
+handoff("papelera/retired.md", "Hilo retirado", mtime=7002)
+c, o, e = run("list-handoffs.py", "dddddddd-1111-2222-3333-444444444444")
+check("a Spanish handoff (before 0.2.2) does count", "spanish.md" in o, o)
+check("papelera/ (pruning before 0.2.2) is never listed", "retired.md" not in o, o)
 
 print("\n== /lee: tail of what is left behind ==")
 SID_E = "eeee0000-1111-2222-3333-444444444444"

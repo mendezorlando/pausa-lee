@@ -18,7 +18,7 @@ from datetime import datetime
 
 NAME = os.path.join(os.path.dirname(os.path.abspath(__file__)), "pause-name.py")
 
-INSTRUCTIONS = """Write the summary as a handoff to resume cold, in the conversation's language, with these sections in this order:
+INSTRUCTIONS = """Write the summary as a handoff to resume cold, in the conversation's language, with these sections in this order (in Spanish the headings are Decidido, Tocado, A medias, Siguiente paso and No repetir, and «Nada» for nothing in progress):
 ## Decided — decisions that need not be discussed again, one line each (include the user's answers and approvals, in their words when it matters).
 ## Touched — files modified or created, with relative path and what was done; commits with their hash.
 ## In progress — only what is incomplete and the exact point where it stopped, one bullet each; if nothing, «Nothing».

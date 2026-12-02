@@ -113,9 +113,13 @@ def of_thread(t, paths, h1s):
     return [r for _, r in scored]
 
 
-SECTIONS = ("Decided", "Touched", "In progress", "Next step", "Do not repeat")
+# Each section in every language /pausa writes it (handoffs written before
+# 0.2.2 are in Spanish). They are counted by position, not by word.
+SECTIONS = (("Decided", "Decidido"), ("Touched", "Tocado"), ("In progress", "A medias"),
+            ("Next step", "Siguiente paso"), ("Do not repeat", "No repetir"))
+SECTION_OF = {w.lower(): i for i, ws in enumerate(SECTIONS) for w in ws}
 HEADER = re.compile(
-    r"^#{1,3}\s*(?:\d+[.)]\s*)?(" + "|".join(SECTIONS) + r")\s*$",
+    r"^#{1,3}\s*(?:\d+[.)]\s*)?(" + "|".join(SECTION_OF) + r")\s*$",
     re.IGNORECASE | re.MULTILINE,
 )
 H1 = re.compile(r"^#\s+(.+?)\s*$", re.MULTILINE)
@@ -123,7 +127,7 @@ MINIMUM = 4    # of 5, to tolerate a trimmed handoff
 MAX = 20       # ceiling of the listing, in case the directory fills up
 
 
-EXCLUDED = {"trash"}           # what pruning retired is never listed again
+EXCLUDED = {"trash", "papelera"}  # what pruning retired (papelera: before 0.2.2) is never listed again
 LEVELS = ("*.md", "*/*.md")    # the directory and one level of subfolders
 
 
@@ -156,7 +160,7 @@ def analyze(path):
             txt = f.read()
     except Exception:
         return False, ""
-    ok = len({m.group(1).lower() for m in HEADER.finditer(txt)}) >= MINIMUM
+    ok = len({SECTION_OF[m.group(1).lower()] for m in HEADER.finditer(txt)}) >= MINIMUM
     m = H1.search(txt)
     return ok, (m.group(1) if m else "")
 
@@ -253,7 +257,7 @@ LITERAL = ("exactly as they come, whole and one per line, no comments and no "
 INSTR = {
     "zero": "No handoffs here: say so in one line and stop.",
     "failure": "The search FAILED. Say that, not that there are no handoffs: they are not the same.",
-    "one": "Open it by the path exactly as given, folder included. In three lines at most, tell the user where things stand, then keep working from its «Next step» section without asking for confirmation.",
+    "one": "Open it by the path exactly as given, folder included. In three lines at most, tell the user where things stand, then keep working from its «Next step» («Siguiente paso») section without asking for confirmation.",
     "one_title": "Name the file in those three lines: it was chosen by the conversation title, so a wrong thread shows at once.",
     "only": "It is the only handoff in the folder and its thread could not be verified. Open it unless this conversation's history says it is about something else; if it does, do not open it: say so in one line and stop.",
     "foreign": "The only handoff in the folder is NOT from this thread: the conversation title, which is written, says so. Do not open it and do not summarize it; say so in one line and stop, unless the user asks you to open it anyway.",
