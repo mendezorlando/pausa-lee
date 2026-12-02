@@ -1,6 +1,6 @@
 {
   "name": "pausa-lee",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "/pausa writes a handoff of the thread before a long pause so you can /clear; /lee finds it and resumes from the next step.",
   "author": { "name": "mendezorlando" },
   "repository": "https://github.com/mendezorlando/pausa-lee",

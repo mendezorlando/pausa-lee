@@ -62,9 +62,34 @@ def save(d):
     os.replace(tmp, dest)
 
 
+def first(d):
+    """True only for the first copy of this hook in this compaction.
+
+    The plugin and a personal copy (or the plugin installed twice) may both be
+    registered: without this, the summary would get the instructions twice.
+    All copies share the marker dir; os.O_EXCL makes the claim atomic, and a
+    marker older than 120 s is stale (the next compaction)."""
+    import time
+    dir_ = os.path.expanduser("~/.claude/.auto-handoff")
+    os.makedirs(dir_, exist_ok=True)
+    mark = os.path.join(dir_, f"{d.get('session_id') or 'x'}.{d.get('hook_event_name')}")
+    try:
+        if time.time() - os.path.getmtime(mark) > 120:
+            os.remove(mark)
+    except OSError:
+        pass
+    try:
+        os.close(os.open(mark, os.O_CREAT | os.O_EXCL | os.O_WRONLY))
+        return True
+    except FileExistsError:
+        return False
+
+
 def main():
     d = json.load(sys.stdin)
     ev = d.get("hook_event_name")
+    if not first(d):
+        return
     if ev == "PreCompact":
         extra = (d.get("custom_instructions") or "").strip()
         print(INSTRUCTIONS + (f"\nAlso: {extra}" if extra else ""))
