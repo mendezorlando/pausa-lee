@@ -12,6 +12,13 @@
 Only the <summary> is kept: the <analysis> block is the compaction's draft
 (measured: 9 of 14 KB). With no resolvable title it writes nothing, like /pausa
 with UNKNOWN. It never blocks: on any error it exits 0.
+
+Headless sessions (`claude -p` and the SDKs: entrypoint `sdk-*`) write
+nothing. Nobody will /lee there, and another tool's task (for instance a
+Plodot «encargo», which carries its own title) would leave a handoff in the
+user's project under the task's name, even when the task may only read:
+hooks run outside its permissions. Interactive sessions (`cli`,
+`claude-desktop`) are unaffected.
 """
 import json, os, re, sys, importlib.util
 from datetime import datetime
@@ -40,6 +47,19 @@ def namer():
     return m
 
 
+def headless(path):
+    """True if the transcript's first `entrypoint` is `sdk-*` (`claude -p`, the SDKs)."""
+    try:
+        with open(path, errors="replace") as f:
+            for l in f:
+                m = re.search(r'"entrypoint"\s*:\s*"([^"]*)"', l)
+                if m:
+                    return m.group(1).startswith("sdk")
+    except OSError:
+        pass
+    return False
+
+
 def save(d):
     summary = clean(d.get("compact_summary") or "")
     if not summary:
@@ -50,6 +70,8 @@ def save(d):
     path = d.get("transcript_path")
     if not path or not os.path.isfile(path):
         path = m.transcript(d.get("session_id"))
+    if path and headless(path):
+        return
     t = m.title(path) if path else ""
     s = m.slug(t) if t else ""
     if not s:

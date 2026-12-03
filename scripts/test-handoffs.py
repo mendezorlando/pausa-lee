@@ -281,6 +281,26 @@ check("pruning is idempotent", "under the maximum" in o2, o2 + e2)
 check("STATUS.md (another thread) is still there",
       os.path.exists(os.path.join(SAND, "STATUS.md")))
 
+print("\n== automatic handoff ==")
+def compacted(sid, title, entrypoint):
+    p = os.path.join(PROJ, sid + ".jsonl")
+    with open(p, "w", encoding="utf-8") as f:
+        f.write(json.dumps({"type": "user", "sessionId": sid, "entrypoint": entrypoint}) + "\n")
+        f.write(json.dumps({"type": "custom-title", "sessionId": sid, "customTitle": title}) + "\n")
+    data = {"hook_event_name": "PostCompact", "session_id": sid, "transcript_path": p, "cwd": SAND,
+            "compact_summary": "<summary>## Next step\nShip it.</summary>"}
+    env = dict(os.environ, HOME=HOME)
+    env.pop("CLAUDE_CODE_SESSION_ID", None)
+    subprocess.run([sys.executable, os.path.join(BIN, "auto-handoff.py")], input=json.dumps(data),
+                   cwd=SAND, env=env, capture_output=True, text=True)
+    return [f for f in os.listdir(SAND) if f.startswith(title.split()[0].rstrip(":"))]
+check("interactive session (cli) -> writes its handoff",
+      len(compacted("ffffffff-1111-2222-3333-444444444441", "Interactive thread", "cli")) == 1)
+check("desktop app (claude-desktop) -> writes its handoff",
+      len(compacted("ffffffff-1111-2222-3333-444444444442", "Desktop thread", "claude-desktop")) == 1)
+check("headless session (sdk-cli, e.g. a Plodot encargo) -> writes nothing",
+      compacted("ffffffff-1111-2222-3333-444444444443", "Encargo: fix the map", "sdk-cli") == [])
+
 shutil.rmtree(SAND, ignore_errors=True)
 shutil.rmtree(HOME, ignore_errors=True)
 print("\n" + ("ALL GREEN" if not failures else f"FAILURES: {len(failures)} -> {failures}"))
